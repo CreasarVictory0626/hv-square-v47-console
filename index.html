@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
-<title>HV-Square V4.7 控制台</title>
+<title>HV-Square V4.7 Console</title>
 <style>
   :root {
     --bg: #f8f9fa;
@@ -41,7 +41,6 @@
     --g-red-border: #f6aea9;
 
     --shadow-sm: 0 1px 2px rgba(60,64,67,0.08), 0 1px 3px 1px rgba(60,64,67,0.04);
-    --shadow-md: 0 2px 6px rgba(60,64,67,0.10), 0 1px 2px rgba(60,64,67,0.06);
     --radius-lg: 22px;
     --radius-md: 16px;
     --radius-pill: 9999px;
@@ -83,12 +82,12 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
   .brand-wrap {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     min-width: 0;
   }
   .logo-badge {
@@ -103,7 +102,7 @@
   .logo-badge.err { background: var(--g-red-bg); }
   .brand-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .brand-title {
-    margin: 0; font-size: 16px; font-weight: 600; color: var(--ink);
+    margin: 0; font-size: 15.5px; font-weight: 600; color: var(--ink);
     letter-spacing: -0.2px;
     display: flex; align-items: center; gap: 7px;
   }
@@ -122,11 +121,32 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
+  .appbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn-lang {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    border-radius: var(--radius-pill);
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: background .15s, color .15s, transform .1s;
+  }
+  .btn-lang:hover { background: var(--surface-tonal); color: var(--ink); }
+  .btn-lang:active { transform: scale(0.95); }
+
   .btn-conn {
     border: none;
     border-radius: var(--radius-pill);
-    padding: 9px 18px;
-    font-size: 13.5px;
+    padding: 9px 16px;
+    font-size: 13px;
     font-weight: 600;
     font-family: var(--sans);
     cursor: pointer;
@@ -169,7 +189,7 @@
   .banner.warn { background: var(--g-amber-bg); border-color: var(--g-amber-border); color: #7c4a00; }
   .banner.err  { background: var(--g-red-bg); border-color: var(--g-red-border); color: #a50e0e; font-weight: 500; }
 
-  /* Hero Telemetry Card (Clean Google Home Style) */
+  /* Hero Telemetry Card */
   .hero-card {
     background: var(--surface);
     border: 1px solid var(--border-subtle);
@@ -238,7 +258,6 @@
   .state-chip.hv   { background: var(--g-amber-bg); color: var(--g-amber); }
   .state-chip.err  { background: var(--g-red-bg); color: var(--g-red); }
 
-  /* 3-col Secondary Telemetry Strip inside Hero */
   .metrics-row {
     margin-top: 16px;
     padding-top: 14px;
@@ -247,21 +266,11 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
   }
-  .metric {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .metric-k {
-    font-size: 11px;
-    color: var(--ink-2);
-  }
+  .metric { display: flex; flex-direction: column; gap: 3px; }
+  .metric-k { font-size: 11px; color: var(--ink-2); }
   .metric-v {
-    font-size: 16px;
-    font-weight: 700;
-    font-family: var(--mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
+    font-size: 16px; font-weight: 700; font-family: var(--mono);
+    font-variant-numeric: tabular-nums; color: var(--ink);
   }
   .metric-v small { font-size: 11.5px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
   .metric-sub { font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
@@ -337,11 +346,7 @@
   input[type=range].green::-webkit-slider-thumb { background: var(--g-green); }
 
   /* Google Material 3 Filter Chips */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
   .chip {
     border: 1px solid var(--border);
     background: var(--surface);
@@ -405,11 +410,7 @@
     text-align: right;
     outline: none;
   }
-  .num-box span {
-    font-size: 12px;
-    color: var(--ink-2);
-    font-family: var(--mono);
-  }
+  .num-box span { font-size: 12px; color: var(--ink-2); font-family: var(--mono); }
 
   /* Tonal Auto-Sweep Button */
   .btn-tonal {
@@ -573,7 +574,7 @@
     transition: width .15s;
   }
 
-  /* Frosted White Sticky Bottom Action Bar */
+  /* Frosted White Sticky Action Bar */
   .dock {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -633,7 +634,6 @@
 </head>
 <body>
 
-<!-- Clean Google-style App Bar -->
 <header class="appbar">
   <div class="appbar-inner">
     <div class="brand-wrap">
@@ -647,15 +647,17 @@
           HV-Square V4.7
           <span id="statusDot" class="status-dot"></span>
         </h1>
-        <div id="verText" class="brand-sub">未连接 · C6-BLE-OTA</div>
+        <div id="verText" class="brand-sub"></div>
       </div>
     </div>
-    <button id="btnConn" class="btn-conn">连接蓝牙</button>
+    <div class="appbar-actions">
+      <button id="btnLang" class="btn-lang" aria-label="Switch Language">EN</button>
+      <button id="btnConn" class="btn-conn"></button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- Banners -->
   <div id="compatBanner" class="banner warn"></div>
   <div id="faultBanner" class="banner err"></div>
 
@@ -663,29 +665,29 @@
   <section id="heroCard" class="hero-card">
     <div class="hero-top">
       <div>
-        <div class="hero-label">实测输出峰峰值</div>
+        <div class="hero-label" data-i18n="measuredVpp"></div>
         <div class="hero-value" id="valVpp">--<small>Vpp</small></div>
         <div class="hero-sub" id="subVbus">VBUS -- V · TGT -- V</div>
       </div>
-      <div id="stateChip" class="state-chip">未连接</div>
+      <div id="stateChip" class="state-chip"></div>
     </div>
 
     <div class="metrics-row">
       <div class="metric">
-        <span class="metric-k">电池 / 输入</span>
+        <span class="metric-k" data-i18n="battery"></span>
         <span class="metric-v" id="valVbat">--<small>V</small></span>
         <div class="bat-track"><div id="batFill" class="bat-fill"></div></div>
         <span class="metric-sub" id="batPct">--%</span>
       </div>
       <div class="metric">
-        <span class="metric-k">输出频率</span>
+        <span class="metric-k" data-i18n="frequency"></span>
         <span class="metric-v" id="valFreq">0<small>Hz</small></span>
         <span class="metric-sub" id="subRec">REC 800 ns</span>
       </div>
       <div class="metric">
-        <span class="metric-k">保护 / 定时</span>
-        <span class="metric-v" id="valOcp" style="font-size:15px;">待机</span>
-        <span class="metric-sub" id="subTimer">持续输出</span>
+        <span class="metric-k" data-i18n="safetyTimer"></span>
+        <span class="metric-v" id="valOcp" style="font-size:15px;"></span>
+        <span class="metric-sub" id="subTimer"></span>
       </div>
     </div>
   </section>
@@ -697,13 +699,13 @@
         <span class="card-icon amber">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
         </span>
-        输出电压（50% 对称方波）
+        <span data-i18n="voltageTitle"></span>
       </div>
       <div class="val-readout amber" id="lblVpp">70.0 Vpp</div>
     </div>
     <input id="rngVpp" class="amber" type="range" min="68.8" max="200" step="0.2" value="70">
     <div class="chips" id="vppPresets">
-      <button class="chip amber" data-vbus="0">11.5V 试桥</button>
+      <button class="chip amber" data-vbus="0" data-i18n="lowVTest"></button>
       <button class="chip amber active" data-vbus="35">70 Vpp</button>
       <button class="chip amber" data-vbus="50">100 Vpp</button>
       <button class="chip amber" data-vbus="75">150 Vpp</button>
@@ -718,7 +720,7 @@
         <span class="card-icon blue">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4v-7h6v14h6v-7h4"/></svg>
         </span>
-        方波频率
+        <span data-i18n="freqTitle"></span>
       </div>
       <div class="num-box">
         <input id="inpFreq" type="number" min="0" max="100000" value="20000">
@@ -727,7 +729,7 @@
     </div>
     <input id="rngFreqLog" type="range" min="0" max="1000" step="1" value="860">
     <div class="chips" id="freqPresets">
-      <button class="chip" data-f="0">仅升压</button>
+      <button class="chip" data-f="0" data-i18n="dcBoostOnly"></button>
       <button class="chip" data-f="2">2 Hz</button>
       <button class="chip" data-f="100">100 Hz</button>
       <button class="chip" data-f="1000">1 kHz</button>
@@ -746,32 +748,32 @@
         <span class="card-icon green">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9"/></svg>
         </span>
-        谐振电能回收
+        <span data-i18n="recTitle"></span>
       </div>
       <div class="val-readout green" id="lblRec">800 ns</div>
     </div>
     <input id="rngRec" class="green" type="range" min="0" max="4000" step="25" value="800">
     <div class="row-between">
       <div class="chips" id="recPresets">
-        <button class="chip green" data-r="0">关闭</button>
+        <button class="chip green" data-r="0" data-i18n="off"></button>
         <button class="chip green active" data-r="800">800 ns</button>
         <button class="chip green" data-r="1100">1100 ns</button>
         <button class="chip green" data-r="1500">1500 ns</button>
       </div>
-      <span style="font-size:11.5px;color:var(--ink-3);">运行中实时生效</span>
+      <span style="font-size:11.5px;color:var(--ink-3);" data-i18n="liveTuning"></span>
     </div>
 
     <button id="btnSweep" class="btn-tonal" disabled>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <span id="btnSweepTxt">自动扫频寻优 &amp; 测负载容值（~6秒）</span>
+      <span id="btnSweepTxt"></span>
     </button>
 
     <div id="chartWrap" class="chart-wrap">
       <svg id="sweepSvg" viewBox="0 0 460 155" width="100%" height="155"></svg>
       <div class="sweep-summary">
-        <div class="ss-item">最优窗宽<b id="ssBest">--</b></div>
-        <div class="ss-item">高压省电<b id="ssSave">--</b></div>
-        <div class="ss-item">等效容值<b id="ssCap">--</b></div>
+        <div class="ss-item"><span data-i18n="ssBest"></span><b id="ssBest">--</b></div>
+        <div class="ss-item"><span data-i18n="ssSave"></span><b id="ssSave">--</b></div>
+        <div class="ss-item"><span data-i18n="ssCap"></span><b id="ssCap">--</b></div>
       </div>
     </div>
   </section>
@@ -779,29 +781,29 @@
   <!-- Settings Card -->
   <section class="card">
     <div class="row-between">
-      <span style="font-size:13.5px;font-weight:600;color:var(--ink);">定时安全关断</span>
+      <span style="font-size:13.5px;font-weight:600;color:var(--ink);" data-i18n="autoOffTitle"></span>
       <div class="chips" id="timerPresets">
-        <button class="chip active" data-sec="0">持续</button>
-        <button class="chip" data-sec="5">5 秒</button>
-        <button class="chip" data-sec="10">10 秒</button>
-        <button class="chip" data-sec="30">30 秒</button>
+        <button class="chip active" data-sec="0" data-i18n="continuous"></button>
+        <button class="chip" data-sec="5" data-i18n="sec5"></button>
+        <button class="chip" data-sec="10" data-i18n="sec10"></button>
+        <button class="chip" data-sec="30" data-i18n="sec30"></button>
       </div>
     </div>
 
     <div style="border-top:1px solid var(--border-subtle);padding-top:8px;">
       <div class="switch-row">
         <div class="switch-meta">
-          <b>闭环精准锁压</b>
-          <span>每 40 ms 自动微调 PWM 补偿带载压降</span>
+          <b data-i18n="clTitle"></b>
+          <span data-i18n="clDesc"></span>
         </div>
-        <button id="btnCL" class="m3-switch on" aria-label="闭环精准锁压"></button>
+        <button id="btnCL" class="m3-switch on" aria-label="Closed-loop trim"></button>
       </div>
       <div class="switch-row">
         <div class="switch-meta">
-          <b>运行时保持亮屏</b>
-          <span>防止手机锁屏中断蓝牙连接</span>
+          <b data-i18n="wakeTitle"></b>
+          <span data-i18n="wakeDesc"></span>
         </div>
-        <button id="btnWake" class="m3-switch on" aria-label="保持亮屏"></button>
+        <button id="btnWake" class="m3-switch on" aria-label="Keep screen awake"></button>
       </div>
     </div>
   </section>
@@ -809,16 +811,14 @@
   <!-- OTA Firmware Drawer -->
   <details class="card">
     <summary>
-      <span>无线 OTA 固件升级</span>
+      <span data-i18n="otaTitle"></span>
       <span class="chev">▾</span>
     </summary>
-    <div style="font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-bottom:10px;">
-      选择编译好的应用固件（<code>*.bin</code>），通过蓝牙直接刷入 ESP32-C6，内置防变砖回滚保护。
-    </div>
+    <div style="font-size:12.5px;color:var(--ink-2);line-height:1.55;margin-bottom:10px;" data-i18n="otaDesc"></div>
     <input id="otaFile" type="file" accept=".bin" style="font-size:12.5px;color:var(--ink);width:100%;">
     <div class="row-between" style="margin-top:10px;">
-      <span id="otaInfo" style="font-size:12px;color:var(--ink-2);font-family:var(--mono);">未选择文件</span>
-      <button id="btnOta" class="chip active" disabled>开始刷机</button>
+      <span id="otaInfo" style="font-size:12px;color:var(--ink-2);font-family:var(--mono);"></span>
+      <button id="btnOta" class="chip active" disabled data-i18n="otaBtn"></button>
     </div>
     <div class="ota-prog"><div id="otaBar" class="ota-bar"></div></div>
   </details>
@@ -826,22 +826,21 @@
   <!-- Debug Console Drawer -->
   <details class="card">
     <summary>
-      <span>蓝牙日志与调试指令</span>
+      <span data-i18n="logTitle"></span>
       <span class="chev">▾</span>
     </summary>
     <div id="logBox" class="logbox"></div>
     <div class="cmd-row">
-      <input id="inpRaw" type="text" placeholder="输入指令，如 S / V / H1 / M35,1000">
-      <button id="btnRaw">发送</button>
+      <input id="inpRaw" type="text">
+      <button id="btnRaw" data-i18n="send"></button>
     </div>
   </details>
 </main>
 
-<!-- Frosted White Sticky Action Bar -->
 <footer class="dock">
   <div class="dock-inner">
-    <button id="btnApply" class="btn-go" disabled>启动 / 更新输出</button>
-    <button id="btnStop" class="btn-stop">急停 OFF</button>
+    <button id="btnApply" class="btn-go" disabled></button>
+    <button id="btnStop" class="btn-stop" data-i18n="estop"></button>
   </div>
 </footer>
 
@@ -851,12 +850,157 @@
   const CTRL_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
   const DATA_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 
+  const I18N = {
+    zh: {
+      pageTitle: 'HV-Square V4.7 控制台',
+      langToggle: 'EN',
+      connect: '连接蓝牙',
+      disconnect: '断开',
+      notConnSub: '未连接 · C6-BLE-OTA',
+      connPrefix: '已连接 · ',
+      measuredVpp: '实测输出峰峰值',
+      battery: '电池 / 输入',
+      frequency: '输出频率',
+      safetyTimer: '保护 / 定时',
+      voltageTitle: '输出电压（50% 对称方波）',
+      lowVTest: '11.5V 试桥',
+      freqTitle: '方波频率',
+      dcBoostOnly: '仅升压',
+      recTitle: '谐振电能回收',
+      off: '关闭',
+      offZero: '关闭 (0 ns)',
+      liveTuning: '运行中实时生效',
+      sweepIdle: '自动扫频寻优 & 测负载容值（~6秒）',
+      sweepBusy: '正在全自动母线衰减扫频...',
+      ssBest: '最优窗宽',
+      ssSave: '高压省电',
+      ssCap: '等效容值',
+      autoOffTitle: '定时安全关断',
+      continuous: '持续',
+      sec5: '5 秒',
+      sec10: '10 秒',
+      sec30: '30 秒',
+      clTitle: '闭环精准锁压',
+      clDesc: '每 40 ms 自动微调 PWM 补偿带载压降',
+      wakeTitle: '运行时保持亮屏',
+      wakeDesc: '防止手机锁屏中断蓝牙连接',
+      otaTitle: '无线 OTA 固件升级',
+      otaDesc: '选择编译好的应用固件（*.bin），通过蓝牙直接刷入 ESP32-C6，内置防变砖回滚保护。',
+      otaNoFile: '未选择文件',
+      otaBtn: '开始刷机',
+      otaVerifying: '100% 校验中...',
+      otaDone: '刷机成功！板子正在重启，稍后重连即可',
+      otaUploading: (p, kb) => `上传中 ${p}% (${kb} KB/s)`,
+      otaFail: e => `失败: ${e}`,
+      logTitle: '蓝牙日志与调试指令',
+      cmdPlaceholder: '输入指令，如 S / V / H1 / M35,1000',
+      send: '发送',
+      btnStart: '启动输出',
+      btnUpdate: '更新输出参数',
+      btnStartDefault: '启动 / 更新输出',
+      estop: '急停 OFF',
+      stNotConn: '未连接',
+      stSleep: '轻睡眠待机',
+      stHvSq: '高压方波中',
+      stBoost: '纯升压中',
+      stLowV: '低压试桥中',
+      stTrip: '过流跳闸',
+      ocpStandby: '待机',
+      ocpSafe: '正常',
+      ocpTrip: '过流!',
+      timerCont: '持续输出',
+      timerArmed: s => `定时 ${s} s`,
+      timerRem: s => `${s} s 后关`,
+      chartBest: (r, p) => `最优 ${r}ns (${p}%)`,
+      compatNoHttps: '提示：当前页面不是 HTTPS 安全上下文，请用 HTTPS 链接打开（或电脑本地使用 http://127.0.0.1）。',
+      compatIos: '提示：iOS Safari 暂不支持网页蓝牙，请在 App Store 下载免费浏览器 Bluefy 打开本网址即可直连。',
+      compatUnsupported: '提示：当前浏览器不支持 Web Bluetooth，请使用安卓 Chrome 或 Edge 打开。',
+      faultPrefix: m => `保护触发：${m}（已自动安全关断）`,
+      sweepErr: m => `自动扫频异常：${m}`,
+      connErr: m => `连接失败：${m}`
+    },
+    en: {
+      pageTitle: 'HV-Square V4.7 Console',
+      langToggle: '中文',
+      connect: 'Connect',
+      disconnect: 'Disconnect',
+      notConnSub: 'Disconnected · C6-BLE-OTA',
+      connPrefix: 'Connected · ',
+      measuredVpp: 'Measured Peak-to-Peak',
+      battery: 'Battery / Input',
+      frequency: 'Output Freq',
+      safetyTimer: 'Safety / Timer',
+      voltageTitle: 'Output Voltage (50% Square)',
+      lowVTest: '11.5V Bridge',
+      freqTitle: 'Square-Wave Frequency',
+      dcBoostOnly: 'Boost Only',
+      recTitle: 'Resonant Energy Recovery',
+      off: 'Off',
+      offZero: 'Off (0 ns)',
+      liveTuning: 'Live hot-swap',
+      sweepIdle: 'Auto-Sweep Optimal REC & Measure C (~6s)',
+      sweepBusy: 'Running HV bus decay auto-sweep...',
+      ssBest: 'Best Window',
+      ssSave: 'HV Saved',
+      ssCap: 'Eff. Cap',
+      autoOffTitle: 'Auto Shutoff Timer',
+      continuous: 'Cont.',
+      sec5: '5 s',
+      sec10: '10 s',
+      sec30: '30 s',
+      clTitle: 'Closed-Loop HV Trim',
+      clDesc: 'Auto-trims PWM every 40 ms to hold exact Vpp under load',
+      wakeTitle: 'Keep Screen Awake',
+      wakeDesc: 'Prevents phone lock from dropping BLE link',
+      otaTitle: 'Wireless BLE OTA Update',
+      otaDesc: 'Select a compiled app binary (*.bin) to flash ESP32-C6 over Bluetooth with anti-brick rollback.',
+      otaNoFile: 'No file selected',
+      otaBtn: 'Flash OTA',
+      otaVerifying: '100% Verifying...',
+      otaDone: 'Flash complete! Rebooting — reconnect shortly.',
+      otaUploading: (p, kb) => `Uploading ${p}% (${kb} KB/s)`,
+      otaFail: e => `Failed: ${e}`,
+      logTitle: 'BLE Console & Raw Commands',
+      cmdPlaceholder: 'Command e.g. S / V / H1 / M35,1000',
+      send: 'Send',
+      btnStart: 'Start Output',
+      btnUpdate: 'Update Output',
+      btnStartDefault: 'Start / Update',
+      estop: 'E-STOP OFF',
+      stNotConn: 'Offline',
+      stSleep: 'Light Sleep',
+      stHvSq: 'HV Square Active',
+      stBoost: 'DC Boost Active',
+      stLowV: 'Low-V Bridge',
+      stTrip: 'OCP Trip',
+      ocpStandby: 'Idle',
+      ocpSafe: 'Safe',
+      ocpTrip: 'Trip!',
+      timerCont: 'Continuous',
+      timerArmed: s => `Timer ${s} s`,
+      timerRem: s => `Off in ${s} s`,
+      chartBest: (r, p) => `Best ${r}ns (${p}%)`,
+      compatNoHttps: 'Note: Web Bluetooth requires HTTPS (or http://127.0.0.1 locally).',
+      compatIos: 'Note: iOS Safari blocks Web Bluetooth. Install free "Bluefy" browser from App Store and open this URL.',
+      compatUnsupported: 'Note: Web Bluetooth is not supported in this browser. Please open in Chrome or Edge.',
+      faultPrefix: m => `Protection triggered: ${m} (Auto Safe-Off)`,
+      sweepErr: m => `Auto-sweep error: ${m}`,
+      connErr: m => `Connect failed: ${m}`
+    }
+  };
+
   const $ = id => document.getElementById(id);
   const dec = new TextDecoder();
   const enc = new TextEncoder();
 
+  let lang = localStorage.getItem('v47_lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+  if (!I18N[lang]) lang = 'zh';
+  const T = () => I18N[lang];
+
   let device = null, server = null, ctrlChar = null, dataChar = null;
   let connected = false, isRunning = false, isSweeping = false, isOta = false;
+  let fwVer = '';
+  let lastStat = null;
   let pollTimer = null, autoOffTimer = null, autoOffEndAt = 0;
   let wakeLock = null, wakeEnabled = true;
 
@@ -881,21 +1025,53 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  function applyLanguage() {
+    const t = T();
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.title = t.pageTitle;
+    $('btnLang').textContent = t.langToggle;
+    $('btnConn').textContent = connected ? t.disconnect : t.connect;
+    $('verText').textContent = connected ? (t.connPrefix + (fwVer || 'C6-BLE-OTA')) : t.notConnSub;
+    $('inpRaw').placeholder = t.cmdPlaceholder;
+    $('btnSweepTxt').textContent = isSweeping ? t.sweepBusy : t.sweepIdle;
+    if (!$('otaFile').files.length && !isOta) $('otaInfo').textContent = t.otaNoFile;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (typeof t[key] === 'string') el.textContent = t[key];
+    });
+
+    if (!connected) {
+      $('stateChip').textContent = t.stNotConn;
+      $('valOcp').textContent = t.ocpStandby;
+      $('btnApply').textContent = t.btnStartDefault;
+    } else if (lastStat) {
+      parseTelemetry(lastStat, true);
+    } else {
+      $('btnApply').textContent = isRunning ? t.btnUpdate : t.btnStart;
+    }
+
+    if (!autoOffTimer) {
+      $('subTimer').textContent = selTimerSec > 0 ? t.timerArmed(selTimerSec) : t.timerCont;
+    }
+    syncUIControls();
+    showCompatCheck();
+    if (sweepPts.length) renderSweepChart();
+  }
+
   function showCompatCheck() {
     const b = $('compatBanner');
+    const t = T();
     if (!navigator.bluetooth) {
-      let reason = '';
-      if (!window.isSecureContext) {
-        reason = '当前页面不是 HTTPS 安全上下文，请用 HTTPS 链接打开（或电脑本地使用 http://127.0.0.1）。';
-      } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        reason = 'iOS Safari 暂不支持网页蓝牙，请在 App Store 下载免费浏览器 Bluefy 打开本网址即可直连。';
-      } else {
-        reason = '当前浏览器不支持 Web Bluetooth，请使用安卓 Chrome 或 Edge 打开。';
-      }
-      b.textContent = '提示：' + reason;
+      let msg = t.compatUnsupported;
+      if (!window.isSecureContext) msg = t.compatNoHttps;
+      else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) msg = t.compatIos;
+      b.textContent = msg;
       b.classList.add('show');
       $('btnConn').disabled = true;
       $('btnConn').style.opacity = '0.45';
+    } else {
+      b.classList.remove('show');
     }
   }
 
@@ -936,8 +1112,9 @@
   }
 
   function syncUIControls() {
+    const t = T();
     if (selVbus <= 0.1) {
-      $('lblVpp').textContent = '11.5V 试桥';
+      $('lblVpp').textContent = t.lowVTest;
     } else {
       $('lblVpp').textContent = `${(selVbus * 2).toFixed(1)} Vpp (${selVbus.toFixed(1)}V)`;
       $('rngVpp').value = (selVbus * 2).toFixed(1);
@@ -953,7 +1130,7 @@
     });
 
     $('rngRec').value = selRec;
-    $('lblRec').textContent = selRec === 0 ? '关闭 (0 ns)' : `${selRec} ns`;
+    $('lblRec').textContent = selRec === 0 ? t.offZero : `${selRec} ns`;
     document.querySelectorAll('#recPresets .chip').forEach(p => {
       p.classList.toggle('active', parseInt(p.dataset.r, 10) === selRec);
     });
@@ -973,13 +1150,14 @@
       } else {
         await ctrlChar.writeValue(bytes);
       }
-    }).catch(err => log('!! 写入失败: ' + err.message));
+    }).catch(err => log('!! Write err: ' + err.message));
   }
 
   function clearAutoOff() {
     if (autoOffTimer) { clearInterval(autoOffTimer); autoOffTimer = null; }
     autoOffEndAt = 0;
-    $('subTimer').textContent = selTimerSec > 0 ? `定时 ${selTimerSec} s` : '持续输出';
+    const t = T();
+    $('subTimer').textContent = selTimerSec > 0 ? t.timerArmed(selTimerSec) : t.timerCont;
   }
 
   function startAutoOffIfNeeded() {
@@ -991,14 +1169,13 @@
       if (rem <= 0) {
         clearAutoOff();
         sendCtrl('X');
-        log('定时到达，已自动安全关断');
+        log('Timer expired -> Safe OFF');
       } else {
-        $('subTimer').textContent = `${rem.toFixed(1)} s 后关`;
+        $('subTimer').textContent = T().timerRem(rem.toFixed(1));
       }
     }, 100);
   }
 
-  // Adaptive polling: 1.0s when HV running, 3.5s when idle to save battery!
   function schedulePoll() {
     stopPolling();
     if (!connected) return;
@@ -1014,7 +1191,9 @@
     if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
   }
 
-  function parseTelemetry(msg) {
+  function parseTelemetry(msg, fromLangSwitch = false) {
+    lastStat = msg;
+    const t = T();
     const getNum = re => { const m = msg.match(re); return m ? parseFloat(m[1]) : null; };
     const vbat = getNum(/VBAT=([\d.]+)V/);
     const vbus = getNum(/VBUS=([\d.]+)V/);
@@ -1030,7 +1209,7 @@
       const wasRunning = isRunning;
       const activeOut = (hv === 1 || drv === 1);
       isRunning = activeOut;
-      if (wasRunning !== activeOut) schedulePoll();
+      if (!fromLangSwitch && wasRunning !== activeOut) schedulePoll();
       updateWakeLock(activeOut);
 
       const vpp = activeOut ? (vbus * 2) : 0;
@@ -1042,19 +1221,19 @@
       $('logoBadge').className = 'logo-badge' + (ocp === 0 ? ' err' : (activeOut ? ' hv' : ''));
       $('statusDot').className = 'status-dot ' + (ocp === 0 ? 'err' : (activeOut ? 'hv' : 'on'));
       $('btnApply').classList.toggle('live', activeOut);
-      $('btnApply').textContent = activeOut ? '更新输出参数' : '启动输出';
+      $('btnApply').textContent = activeOut ? t.btnUpdate : t.btnStart;
 
       const chip = $('stateChip');
       if (ocp === 0) {
-        chip.className = 'state-chip err'; chip.textContent = '过流跳闸';
+        chip.className = 'state-chip err'; chip.textContent = t.stTrip;
       } else if (hv === 1 && drv === 1) {
-        chip.className = 'state-chip hv'; chip.textContent = '高压方波中';
+        chip.className = 'state-chip hv'; chip.textContent = t.stHvSq;
       } else if (hv === 1) {
-        chip.className = 'state-chip hv'; chip.textContent = '纯升压中';
+        chip.className = 'state-chip hv'; chip.textContent = t.stBoost;
       } else if (drv === 1) {
-        chip.className = 'state-chip hv'; chip.textContent = '低压试桥中';
+        chip.className = 'state-chip hv'; chip.textContent = t.stLowV;
       } else {
-        chip.className = 'state-chip safe'; chip.textContent = '轻睡眠待机';
+        chip.className = 'state-chip safe'; chip.textContent = t.stSleep;
       }
     }
     if (vbat !== null) {
@@ -1074,14 +1253,14 @@
       $('subRec').textContent = `REC ${rec ?? selRec} ns`;
     }
     if (ocp !== null) {
-      $('valOcp').textContent = ocp === 1 ? '正常' : '过流!';
+      $('valOcp').textContent = ocp === 1 ? t.ocpSafe : t.ocpTrip;
       $('valOcp').style.color = ocp === 1 ? 'var(--g-green)' : 'var(--g-red)';
     }
     if (cl !== null) {
       selCL = cl === 1;
       $('btnCL').classList.toggle('on', selCL);
     }
-    if (hv === 0 && drv === 0) clearAutoOff();
+    if (!fromLangSwitch && hv === 0 && drv === 0) clearAutoOff();
   }
 
   function renderSweepChart() {
@@ -1117,6 +1296,7 @@
       `<circle cx="${sx(p.rec).toFixed(1)}" cy="${sy(p.save).toFixed(1)}" r="${p === best ? 4.5 : 2.6}" fill="${p === best ? '#1e8e3e' : '#1a73e8'}" stroke="#fff" stroke-width="${p === best ? 1.5 : 0}"/>`
     ).join('');
     const bx = sx(best.rec).toFixed(1), by = sy(best.save).toFixed(1);
+    const lbl = T().chartBest(best.rec, best.save.toFixed(1));
 
     svg.innerHTML = `
       <defs>
@@ -1129,7 +1309,7 @@
       <polygon points="${area}" fill="url(#sg)"/>
       <polyline points="${poly}" fill="none" stroke="#1a73e8" stroke-width="2.2" stroke-linejoin="round"/>
       ${dots}
-      <text x="${Math.min(W-105, Math.max(padL+5, +bx+8))}" y="${Math.max(14, +by-6)}" fill="#1e8e3e" font-size="11" font-weight="700" font-family="monospace">最优 ${best.rec}ns (${best.save.toFixed(1)}%)</text>
+      <text x="${Math.min(W-120, Math.max(padL+5, +bx+8))}" y="${Math.max(14, +by-6)}" fill="#1e8e3e" font-size="11" font-weight="700" font-family="monospace">${lbl}</text>
     `;
   }
 
@@ -1137,6 +1317,7 @@
 
   function onNotify(ev) {
     const msg = dec.decode(ev.target.value);
+    const t = T();
     log('<< ' + msg);
 
     if (otaWaitResolve && (msg === 'OK' || msg === 'DONE' || msg.startsWith('ERR:'))) {
@@ -1144,14 +1325,15 @@
       return;
     }
     if (msg.startsWith('VER:')) {
-      $('verText').textContent = `已连接 · ${msg.slice(4)}`;
+      fwVer = msg.slice(4);
+      $('verText').textContent = t.connPrefix + fwVer;
       return;
     }
     if (msg.startsWith('TRIP:') || msg.startsWith('ERR:')) {
-      showFault('保护触发：' + msg + '（已自动安全关断）');
+      showFault(t.faultPrefix(msg));
       isSweeping = false;
       $('btnSweep').disabled = !connected;
-      $('btnSweepTxt').textContent = '自动扫频寻优 & 测负载容值（~6秒）';
+      $('btnSweepTxt').textContent = t.sweepIdle;
       clearAutoOff();
       sendCtrl('S');
       return;
@@ -1161,7 +1343,7 @@
       sweepPts = [{ rec: 0, save: 0 }];
       $('chartWrap').classList.add('show');
       $('btnSweep').disabled = true;
-      $('btnSweepTxt').textContent = '正在全自动母线衰减扫频...';
+      $('btnSweepTxt').textContent = t.sweepBusy;
       return;
     }
     if (msg.startsWith('SWEEP_BASE')) {
@@ -1181,7 +1363,7 @@
     if (msg.startsWith('SWEEP_DONE')) {
       isSweeping = false;
       $('btnSweep').disabled = !connected;
-      $('btnSweepTxt').textContent = '自动扫频寻优 & 测负载容值（~6秒）';
+      $('btnSweepTxt').textContent = t.sweepIdle;
       const mb = msg.match(/BEST_REC=(\d+)ns/);
       const ms = msg.match(/HV_SAVE=([-\d.]+)%/);
       const mc = msg.match(/C_Q=([\d.]+)nF/);
@@ -1199,8 +1381,8 @@
     if (msg.startsWith('SWEEP_ERR')) {
       isSweeping = false;
       $('btnSweep').disabled = !connected;
-      $('btnSweepTxt').textContent = '自动扫频寻优 & 测负载容值（~6秒）';
-      showFault('自动扫频异常：' + msg);
+      $('btnSweepTxt').textContent = t.sweepIdle;
+      showFault(t.sweepErr(msg));
       return;
     }
     if (msg.includes('VBAT=') && msg.includes('VBUS=')) {
@@ -1210,24 +1392,25 @@
 
   function setConnState(on) {
     connected = on;
-    $('btnConn').textContent = on ? '断开' : '连接蓝牙';
+    const t = T();
+    $('btnConn').textContent = on ? t.disconnect : t.connect;
     $('btnConn').classList.toggle('connected', on);
     $('btnApply').disabled = !on;
     $('btnSweep').disabled = !on;
     $('btnOta').disabled = !on || !$('otaFile').files.length;
     if (!on) {
-      isRunning = false; isSweeping = false; isOta = false;
+      isRunning = false; isSweeping = false; isOta = false; fwVer = ''; lastStat = null;
       stopPolling(); clearAutoOff(); updateWakeLock(false);
       $('statusDot').className = 'status-dot';
       $('logoBadge').className = 'logo-badge';
-      $('verText').textContent = '未连接 · C6-BLE-OTA';
+      $('verText').textContent = t.notConnSub;
       $('stateChip').className = 'state-chip';
-      $('stateChip').textContent = '未连接';
-      $('valOcp').textContent = '待机';
+      $('stateChip').textContent = t.stNotConn;
+      $('valOcp').textContent = t.ocpStandby;
       $('valOcp').style.color = 'var(--ink-2)';
       $('heroCard').classList.remove('hv-live', 'trip');
       $('btnApply').classList.remove('live');
-      $('btnApply').textContent = '启动 / 更新输出';
+      $('btnApply').textContent = t.btnStartDefault;
     }
   }
 
@@ -1240,13 +1423,13 @@
     }
     showFault('');
     try {
-      log('扫描 C6-BLE-OTA ...');
+      log('Scanning C6-BLE-OTA ...');
       device = await navigator.bluetooth.requestDevice({
         filters: [{ namePrefix: 'C6' }, { services: [SVC_UUID] }],
         optionalServices: [SVC_UUID]
       });
       device.addEventListener('gattserverdisconnected', () => {
-        log('蓝牙已断开（板子已自动安全关断）');
+        log('BLE disconnected (Auto Safe-Off)');
         setConnState(false);
       });
       server = await device.gatt.connect();
@@ -1257,17 +1440,23 @@
       ctrlChar.addEventListener('characteristicvaluechanged', onNotify);
 
       setConnState(true);
-      log('已连接 ' + (device.name || device.id));
+      log('Connected: ' + (device.name || device.id));
       await sendCtrl('V');
       await sendCtrl('S');
       schedulePoll();
     } catch (err) {
       if (err.name !== 'NotFoundError') {
-        showFault('连接失败：' + err.message);
+        showFault(T().connErr(err.message));
         log('!! ' + err.message);
       }
     }
   }
+
+  $('btnLang').addEventListener('click', () => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('v47_lang', lang);
+    applyLanguage();
+  });
 
   $('btnConn').addEventListener('click', toggleConnect);
 
@@ -1367,13 +1556,13 @@
 
   $('otaFile').addEventListener('change', () => {
     const f = $('otaFile').files[0];
-    $('otaInfo').textContent = f ? `${f.name} (${(f.size/1024).toFixed(1)} KB)` : '未选择文件';
+    $('otaInfo').textContent = f ? `${f.name} (${(f.size/1024).toFixed(1)} KB)` : T().otaNoFile;
     $('btnOta').disabled = !connected || !f;
   });
 
   function waitOtaReply(timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
-      const t = setTimeout(() => { otaWaitResolve = null; reject(new Error('OTA 响应超时')); }, timeoutMs);
+      const t = setTimeout(() => { otaWaitResolve = null; reject(new Error('OTA timeout')); }, timeoutMs);
       otaWaitResolve = msg => { clearTimeout(t); resolve(msg); };
     });
   }
@@ -1381,6 +1570,7 @@
   $('btnOta').addEventListener('click', async () => {
     const file = $('otaFile').files[0];
     if (!file || !connected || !dataChar || isOta) return;
+    const t = T();
     isOta = true;
     clearAutoOff();
     $('btnOta').disabled = true;
@@ -1393,12 +1583,12 @@
       const hdr = new Uint8Array(5);
       hdr[0] = 0x42;
       new DataView(hdr.buffer).setUint32(1, buf.length, true);
-      log(`开始无线 OTA：${buf.length} 字节`);
+      log(`BLE OTA start: ${buf.length} bytes`);
 
       const pOk = waitOtaReply(10000);
       await queueWrite(() => ctrlChar.writeValueWithResponse(hdr));
       const rOk = await pOk;
-      if (rOk !== 'OK') throw new Error('板子拒绝 OTA: ' + rOk);
+      if (rOk !== 'OK') throw new Error(rOk);
 
       const CHUNK = 240;
       const t0 = performance.now();
@@ -1415,19 +1605,19 @@
           const pct = Math.min(100, Math.round((off + slice.length) * 100 / buf.length));
           const kb = ((off + slice.length) / 1024 / Math.max(0.1, (performance.now() - t0) / 1000)).toFixed(1);
           $('otaBar').style.width = pct + '%';
-          $('otaInfo').textContent = `上传中 ${pct}% (${kb} KB/s)`;
+          $('otaInfo').textContent = t.otaUploading(pct, kb);
         }
       }
-      $('otaInfo').textContent = '100% 校验中...';
+      $('otaInfo').textContent = t.otaVerifying;
       const pDone = waitOtaReply(20000);
       await queueWrite(() => ctrlChar.writeValueWithResponse(enc.encode('E')));
       const rDone = await pDone;
-      if (rDone !== 'DONE') throw new Error('校验失败: ' + rDone);
-      $('otaInfo').textContent = '刷机成功！板子正在重启，稍后重连即可';
-      log('OTA 完成，等待重启');
+      if (rDone !== 'DONE') throw new Error(rDone);
+      $('otaInfo').textContent = t.otaDone;
+      log('OTA DONE -> rebooting');
     } catch (err) {
-      $('otaInfo').textContent = '失败: ' + err.message;
-      log('!! OTA 错误: ' + err.message);
+      $('otaInfo').textContent = t.otaFail(err.message);
+      log('!! OTA error: ' + err.message);
     } finally {
       isOta = false;
       $('btnOta').disabled = !connected || !$('otaFile').files.length;
@@ -1436,8 +1626,7 @@
     }
   });
 
-  showCompatCheck();
-  syncUIControls();
+  applyLanguage();
 })();
 </script>
 </body>
