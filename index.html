@@ -806,6 +806,14 @@
         <button id="btnWake" class="m3-switch on" aria-label="Keep screen awake"></button>
       </div>
     </div>
+
+    <div style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+      <button id="btnEco" class="btn-tonal" style="background:var(--g-green-bg);border-color:var(--g-green-border);color:var(--g-green);" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+        <span data-i18n="ecoBtn"></span>
+      </button>
+      <div style="font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.45;" data-i18n="ecoHint"></div>
+    </div>
   </section>
 
   <!-- OTA Firmware Drawer -->
@@ -884,6 +892,9 @@
       clDesc: '每 40 ms 自动微调 PWM 补偿带载压降',
       wakeTitle: '运行时保持亮屏',
       wakeDesc: '防止手机锁屏中断蓝牙连接',
+      ecoBtn: '脱机极限省电运行（关蓝牙省 ~40 mA）',
+      ecoHint: '按当前电压/频率/定时启动后自动关闭蓝牙射频，到时或电池降至 3.30 V 自动安全停机并恢复蓝牙；中途需停止请重插电池。',
+      ecoStarted: '已启动脱机极限省电模式！蓝牙射频已关闭以省电 ~40 mA，定时结束或低电 3.30 V 后自动恢复连接。',
       otaTitle: '无线 OTA 固件升级',
       otaDesc: '选择编译好的应用固件（*.bin），通过蓝牙直接刷入 ESP32-C6，内置防变砖回滚保护。',
       otaNoFile: '未选择文件',
@@ -952,6 +963,9 @@
       clDesc: 'Auto-trims PWM every 40 ms to hold exact Vpp under load',
       wakeTitle: 'Keep Screen Awake',
       wakeDesc: 'Prevents phone lock from dropping BLE link',
+      ecoBtn: 'Offline Eco Run (BLE Off, Save ~40 mA)',
+      ecoHint: 'Starts HV with current settings then shuts off BLE radio; auto-stops & restores BLE on timer end or 3.30 V low-battery. Replug battery to stop early.',
+      ecoStarted: 'Offline Eco Mode active! BLE radio is OFF (~40 mA saved). Auto-reboots to BLE when timer ends or VBAT < 3.30 V.',
       otaTitle: 'Wireless BLE OTA Update',
       otaDesc: 'Select a compiled app binary (*.bin) to flash ESP32-C6 over Bluetooth with anti-brick rollback.',
       otaNoFile: 'No file selected',
@@ -1081,6 +1095,12 @@
     b.textContent = text;
     b.classList.add('show');
     if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  }
+
+  function showCompatBannerInfo(text) {
+    const b = $('compatBanner');
+    b.textContent = text;
+    b.classList.add('show');
   }
 
   async function updateWakeLock(need) {
@@ -1385,6 +1405,10 @@
       showFault(t.sweepErr(msg));
       return;
     }
+    if (msg.startsWith('ECO_START')) {
+      showCompatBannerInfo(t.ecoStarted);
+      return;
+    }
     if (msg.includes('VBAT=') && msg.includes('VBUS=')) {
       parseTelemetry(msg);
     }
@@ -1397,6 +1421,7 @@
     $('btnConn').classList.toggle('connected', on);
     $('btnApply').disabled = !on;
     $('btnSweep').disabled = !on;
+    $('btnEco').disabled = !on;
     $('btnOta').disabled = !on || !$('otaFile').files.length;
     if (!on) {
       isRunning = false; isSweeping = false; isOta = false; fwVer = ''; lastStat = null;
@@ -1544,6 +1569,14 @@
     showFault('');
     clearAutoOff();
     sendCtrl('A5000');
+  });
+
+  $('btnEco').addEventListener('click', async () => {
+    if (!connected || isSweeping || isOta) return;
+    showFault('');
+    clearAutoOff();
+    const vStr = selVbus <= 0.1 ? '0' : selVbus.toFixed(1);
+    await sendCtrl(`O${vStr},${selFreq},${selRec},${selTimerSec}`);
   });
 
   $('btnRaw').addEventListener('click', () => {
