@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1016">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>HV-Square V4.7 蓝牙控制台</title>
+<style>
+  :root {
+    --bg: #0b1016;
+    --card: #121a24;
+    --card2: #182330;
+    --border: rgba(255,255,255,0.08);
+    --text: #eef3f9;
+    --muted: #8ea1b8;
+    --green: #10b981;
+    --green-dim: rgba(16,185,129,0.16);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.16);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.18);
+    --blue: #38bdf8;
+    --blue-dim: rgba(56,189,248,0.16);
+    --purple: #a78bfa;
+    --radius: 16px;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overscroll-behavior-y: contain;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 15% -5%, rgba(56,189,248,0.10), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(16,185,129,0.08), transparent 38%);
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 14px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .brand { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .brand h1 {
+    margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #526377; display: inline-block; flex-shrink: 0;
+    transition: background .25s, box-shadow .25s;
+  }
+  .dot.on { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .dot.hv { background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: pulse 1.2s infinite; }
+  .dot.err { background: var(--red); box-shadow: 0 0 12px var(--red); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .sub {
+    font-size: 11px; color: var(--muted); font-family: var(--mono);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-conn {
+    border: none; border-radius: 12px; padding: 10px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #0ea5e9, #10b981);
+    color: #04131c; flex-shrink: 0;
+    transition: transform .12s, opacity .15s;
+  }
+  .btn-conn.connected {
+    background: var(--card2); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .btn-conn:active { transform: scale(0.96); }
+
+  /* Alert Banner */
+  .banner {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    border: 1px solid transparent;
+  }
+  .banner.show { display: block; }
+  .banner.warn { background: var(--amber-dim); border-color: rgba(245,158,11,0.35); color: #fde68a; }
+  .banner.err  { background: var(--red-dim); border-color: rgba(239,68,68,0.45); color: #fecaca; }
+  .banner.info { background: var(--blue-dim); border-color: rgba(56,189,248,0.35); color: #bae6fd; }
+
+  /* Telemetry HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+    display: flex; flex-direction: column; gap: 4px;
+    position: relative; overflow: hidden;
+  }
+  .tile.hv-live {
+    border-color: rgba(245,158,11,0.45);
+    background: linear-gradient(160deg, rgba(245,158,11,0.12), var(--card) 60%);
+  }
+  .tile.trip {
+    border-color: rgba(239,68,68,0.6);
+    background: linear-gradient(160deg, rgba(239,68,68,0.16), var(--card) 60%);
+  }
+  .tile-k { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .tile-v {
+    font-size: 25px; font-weight: 800; font-family: var(--mono);
+    font-variant-numeric: tabular-nums; letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+  .tile-v small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .tile-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .bat-bar {
+    height: 4px; border-radius: 99px; background: rgba(255,255,255,0.08);
+    margin-top: 3px; overflow: hidden;
+  }
+  .bat-fill { height: 100%; width: 0%; background: var(--green); transition: width .3s, background .3s; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .val-badge {
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    color: var(--blue); font-variant-numeric: tabular-nums;
+  }
+
+  /* Range Sliders */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 8px; border-radius: 99px;
+    background: #223042; outline: none; margin: 4px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #f8fafc; border: 3px solid var(--blue);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    cursor: pointer;
+  }
+  input[type=range].amber::-webkit-slider-thumb { border-color: var(--amber); }
+  input[type=range].green::-webkit-slider-thumb { border-color: var(--green); }
+
+  /* Presets */
+  .pills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .pill {
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: #c8d6e5;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px; font-weight: 600; font-family: var(--mono);
+    cursor: pointer; transition: all .12s;
+  }
+  .pill:active { transform: scale(0.95); }
+  .pill.active {
+    background: var(--blue-dim);
+    border-color: var(--blue);
+    color: #e0f2fe;
+  }
+  .pill.amber.active {
+    background: var(--amber-dim);
+    border-color: var(--amber);
+    color: #fef3c7;
+  }
+  .pill.green.active {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: #d1fae5;
+  }
+
+  /* Inline input row */
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .num-input {
+    width: 96px; padding: 6px 9px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0c131c;
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    text-align: right;
+  }
+  .toggle-btn {
+    padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--card2); color: var(--muted);
+    cursor: pointer;
+  }
+  .toggle-btn.on {
+    background: var(--green-dim); border-color: var(--green); color: #a7f3d0;
+  }
+
+  /* Sweep Box */
+  .btn-sweep {
+    width: 100%; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid rgba(167,139,250,0.45);
+    background: linear-gradient(135deg, rgba(167,139,250,0.20), rgba(56,189,248,0.16));
+    color: #ede9fe; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; transition: transform .12s, opacity .15s;
+  }
+  .btn-sweep:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sweep:active:not(:disabled) { transform: scale(0.98); }
+  .chart-wrap {
+    background: #0b1118; border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px; display: none;
+  }
+  .chart-wrap.show { display: block; }
+  .sweep-summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin-top: 8px; font-family: var(--mono); font-size: 11.5px;
+  }
+  .ss-item {
+    background: var(--card2); border-radius: 9px; padding: 7px 8px; text-align: center;
+  }
+  .ss-item b { display: block; font-size: 14px; color: var(--green); margin-top: 2px; }
+
+  /* Collapsible drawers */
+  details.card > summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card[open] > summary { color: var(--text); margin-bottom: 10px; }
+  .logbox {
+    background: #080d13; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px; height: 150px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11px; line-height: 1.5; color: #9fb2c8;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .cmd-row { display: flex; gap: 6px; margin-top: 8px; }
+  .cmd-row input {
+    flex: 1; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0c131c;
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+  }
+  .cmd-row button {
+    padding: 8px 14px; border-radius: 10px; border: none;
+    background: var(--blue); color: #051520; font-weight: 700; cursor: pointer;
+  }
+  .ota-prog {
+    height: 8px; border-radius: 99px; background: #1e293b; overflow: hidden; margin-top: 6px;
+  }
+  .ota-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .15s; }
+
+  /* Sticky Bottom Safety Action Dock */
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(11,16,22,0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255,255,255,0.10);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    z-index: 50;
+  }
+  .dock-inner {
+    max-width: 540px; margin: 0 auto;
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px;
+  }
+  .btn-go, .btn-stop {
+    border: none; border-radius: 14px; padding: 15px 12px;
+    font-size: 15px; font-weight: 800; letter-spacing: 0.3px;
+    cursor: pointer; transition: transform .1s, filter .15s;
+  }
+  .btn-go {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #1f1300;
+    box-shadow: 0 4px 18px rgba(245,158,11,0.28);
+  }
+  .btn-go:disabled { opacity: 0.38; box-shadow: none; cursor: not-allowed; }
+  .btn-stop {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(239,68,68,0.34);
+  }
+  .btn-go:active:not(:disabled), .btn-stop:active { transform: scale(0.96); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot.hv { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <h1><span id="statusDot" class="dot"></span>HV-Square V4.7</h1>
+      <div id="verText" class="sub">未连接 · 目标设备 C6-BLE-OTA</div>
+    </div>
+    <button id="btnConn" class="btn-conn">连接蓝牙</button>
+  </div>
+
+  <!-- Compatibility / Fault Alert Banner -->
+  <div id="compatBanner" class="banner warn"></div>
+  <div id="faultBanner" class="banner err"></div>
+
+  <!-- Live Telemetry HUD -->
+  <div class="hud">
+    <div id="tileVpp" class="tile">
+      <div class="tile-k"><span>实测输出峰峰值</span><span id="hvBadge">待机</span></div>
+      <div class="tile-v" id="valVpp">--<small>Vpp</small></div>
+      <div class="tile-sub" id="subVbus">VBUS -- V · TGT -- V</div>
+    </div>
+    <div class="tile">
+      <div class="tile-k"><span>电池 / 输入电压</span><span id="batPct">--%</span></div>
+      <div class="tile-v" id="valVbat">--<small>V</small></div>
+      <div class="bat-bar"><div id="batFill" class="bat-fill"></div></div>
+    </div>
+    <div class="tile">
+      <div class="tile-k"><span>方波频率 / 回收</span><span id="drvBadge">DRV OFF</span></div>
+      <div class="tile-v" id="valFreq">0<small>Hz</small></div>
+      <div class="tile-sub" id="subRec">REC 0 ns · PWM --</div>
+    </div>
+    <div id="tileOcp" class="tile">
+      <div class="tile-k"><span>过流保护 / 闭环</span><span id="clBadge">CL ON</span></div>
+      <div class="tile-v" id="valOcp" style="font-size:21px;padding-top:3px;">未连接</div>
+      <div class="tile-sub" id="subTimer">定时：持续输出</div>
+    </div>
+  </div>
+
+  <!-- Voltage Control -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">⚡ 目标输出电压（对称 50% 方波）</div>
+      <div class="val-badge" style="color:var(--amber);" id="lblVpp">70.0 Vpp (35.0V)</div>
+    </div>
+    <input id="rngVpp" class="amber" type="range" min="68.8" max="200" step="0.2" value="70">
+    <div class="pills" id="vppPresets">
+      <button class="pill amber" data-vbus="0">11.5V 低压试桥</button>
+      <button class="pill amber active" data-vbus="35">70 Vpp</button>
+      <button class="pill amber" data-vbus="50">100 Vpp</button>
+      <button class="pill amber" data-vbus="75">150 Vpp</button>
+      <button class="pill amber" data-vbus="100">200 Vpp</button>
+    </div>
+  </div>
+
+  <!-- Frequency Control -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">〰️ 方波频率（硬件 MCPWM）</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="inpFreq" class="num-input" type="number" min="0" max="100000" value="20000">
+        <span style="font-size:12px;color:var(--muted);font-family:var(--mono);">Hz</span>
+      </div>
+    </div>
+    <input id="rngFreqLog" type="range" min="0" max="1000" step="1" value="860">
+    <div class="pills" id="freqPresets">
+      <button class="pill" data-f="0">仅升压</button>
+      <button class="pill" data-f="2">2 Hz</button>
+      <button class="pill" data-f="100">100 Hz</button>
+      <button class="pill" data-f="1000">1 kHz</button>
+      <button class="pill" data-f="5000">5 kHz</button>
+      <button class="pill" data-f="10000">10 kHz</button>
+      <button class="pill active" data-f="20000">20 kHz</button>
+      <button class="pill" data-f="50000">50 kHz</button>
+      <button class="pill" data-f="100000">100 kHz</button>
+    </div>
+  </div>
+
+  <!-- Resonant Energy Recovery + Auto-Sweep -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">♻️ 谐振电能回收（零矢量窗宽）</div>
+      <div class="val-badge" style="color:var(--green);" id="lblRec">800 ns</div>
+    </div>
+    <input id="rngRec" class="green" type="range" min="0" max="4000" step="25" value="800">
+    <div class="row-between">
+      <div class="pills" id="recPresets">
+        <button class="pill green" data-r="0">关 0ns</button>
+        <button class="pill green active" data-r="800">800ns</button>
+        <button class="pill green" data-r="1100">1100ns</button>
+        <button class="pill green" data-r="1500">1500ns</button>
+      </div>
+      <span style="font-size:11px;color:var(--muted);">运行中松手即实时热切</span>
+    </div>
+
+    <button id="btnSweep" class="btn-sweep" disabled>🔍 一键自动扫频寻优 &amp; 测负载容值（~6秒）</button>
+    <div id="chartWrap" class="chart-wrap">
+      <svg id="sweepSvg" viewBox="0 0 460 155" width="100%" height="155"></svg>
+      <div class="sweep-summary">
+        <div class="ss-item">最优窗宽<b id="ssBest">--</b></div>
+        <div class="ss-item">高压侧省电<b id="ssSave">--</b></div>
+        <div class="ss-item">总等效容值<b id="ssCap">--</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Options: Timer + Closed Loop + Wake Lock -->
+  <div class="card">
+    <div class="row-between">
+      <span style="font-size:13px;font-weight:700;">⏱️ 自动定时关断</span>
+      <div class="pills" id="timerPresets">
+        <button class="pill active" data-sec="0">持续</button>
+        <button class="pill" data-sec="5">5 秒</button>
+        <button class="pill" data-sec="10">10 秒</button>
+        <button class="pill" data-sec="30">30 秒</button>
+      </div>
+    </div>
+    <div class="row-between" style="padding-top:4px;border-top:1px solid var(--border);">
+      <button id="btnCL" class="toggle-btn on">闭环精准锁压：开</button>
+      <button id="btnWake" class="toggle-btn on">运行防息屏：开</button>
+    </div>
+  </div>
+
+  <!-- Web BLE OTA Drawer -->
+  <details class="card">
+    <summary><span>📦 蓝牙无线 OTA 固件升级</span><span>展开 ▾</span></summary>
+    <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;">
+      选择 Arduino 导出的应用固件（<code>*.ino.bin</code>），通过蓝牙直接刷入 ESP32-C6（带防变砖回滚保护）。
+    </div>
+    <input id="otaFile" type="file" accept=".bin" style="font-size:12px;color:var(--text);width:100%;">
+    <div class="row-between" style="margin-top:8px;">
+      <span id="otaInfo" style="font-size:11.5px;color:var(--muted);font-family:var(--mono);">未选择文件</span>
+      <button id="btnOta" class="pill active" disabled>开始无线刷机</button>
+    </div>
+    <div class="ota-prog"><div id="otaBar" class="ota-bar"></div></div>
+  </details>
+
+  <!-- Debug Console Drawer -->
+  <details class="card">
+    <summary><span>🖥️ 实时 BLE 日志 &amp; 手动指令</span><span>展开 ▾</span></summary>
+    <div id="logBox" class="logbox"></div>
+    <div class="cmd-row">
+      <input id="inpRaw" type="text" placeholder="手动发指令，如 S / V / H1 / M35,1000">
+      <button id="btnRaw">发送</button>
+    </div>
+  </details>
+</div>
+
+<!-- Sticky Bottom Control Dock -->
+<div class="dock">
+  <div class="dock-inner">
+    <button id="btnApply" class="btn-go" disabled>⚡ 启动 / 更新输出</button>
+    <button id="btnStop" class="btn-stop">🛑 急停 OFF</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SVC_UUID  = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+  const CTRL_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+  const DATA_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+  const $ = id => document.getElementById(id);
+  const dec = new TextDecoder();
+  const enc = new TextEncoder();
+
+  // State
+  let device = null, server = null, ctrlChar = null, dataChar = null;
+  let connected = false;
+  let isRunning = false;
+  let isSweeping = false;
+  let isOta = false;
+  let pollTimer = null;
+  let autoOffTimer = null;
+  let autoOffEndAt = 0;
+  let wakeLock = null;
+  let wakeEnabled = true;
+
+  // Desired control parameters
+  let selVbus = 35.0;      // 0 = 11.5V low-V bridge, 34.4..100.0
+  let selFreq = 20000;     // 0..100000
+  let selRec  = 800;       // 0..4000 ns
+  let selTimerSec = 0;     // 0 = continuous
+  let selCL = true;
+
+  // Sweep data
+  let sweepPts = [];
+  let sweepBase = null;
+
+  // Serialized GATT write queue (essential for Android Chrome!)
+  let writeChain = Promise.resolve();
+  function queueWrite(fn) {
+    writeChain = writeChain.then(fn, fn);
+    return writeChain;
+  }
+
+  function log(msg) {
+    const box = $('logBox');
+    const ts = new Date().toTimeString().slice(0, 8);
+    box.textContent += `[${ts}] ${msg}\n`;
+    if (box.textContent.length > 14000) box.textContent = box.textContent.slice(-10000);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function showCompatCheck() {
+    const b = $('compatBanner');
+    if (!navigator.bluetooth) {
+      let reason = '';
+      if (!window.isSecureContext) {
+        reason = '当前页面不是 HTTPS 安全上下文（安卓 Chrome 在普通 http://局域网 或 file:// 下会隐藏蓝牙 API）。请用 HTTPS 链接打开，或电脑本地用 http://127.0.0.1 打开。';
+      } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        reason = 'iOS Safari 暂不支持 Web Bluetooth，请改用安卓手机 Chrome / Edge 浏览器，或 iOS 上的 Bluefy 浏览器打开。';
+      } else {
+        reason = '当前浏览器不支持 Web Bluetooth，请使用安卓 Chrome / Edge 浏览器打开。';
+      }
+      b.innerHTML = '<b>⚠️ 无法调用蓝牙：</b>' + reason;
+      b.classList.add('show');
+      $('btnConn').disabled = true;
+      $('btnConn').style.opacity = '0.45';
+    }
+  }
+
+  function showFault(text) {
+    const b = $('faultBanner');
+    if (!text) { b.classList.remove('show'); return; }
+    b.textContent = text;
+    b.classList.add('show');
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  }
+
+  async function updateWakeLock(need) {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      if (need && wakeEnabled && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if ((!need || !wakeEnabled) && wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    } catch (_) {}
+  }
+
+  // Frequency logarithmic slider mapping: 0 -> 0Hz, 1..1000 -> 1Hz..100000Hz
+  function freqToSlider(f) {
+    if (f <= 0) return 0;
+    const clamped = Math.max(1, Math.min(100000, f));
+    return Math.round(1 + (Math.log10(clamped) / 5) * 999);
+  }
+  function sliderToFreq(s) {
+    if (s <= 0) return 0;
+    const raw = Math.pow(10, ((s - 1) / 999) * 5);
+    if (raw < 20) return Math.round(raw);
+    if (raw < 200) return Math.round(raw / 5) * 5;
+    if (raw < 2000) return Math.round(raw / 50) * 50;
+    if (raw < 20000) return Math.round(raw / 500) * 500;
+    return Math.min(100000, Math.round(raw / 1000) * 1000);
+  }
+
+  function fmtFreq(f) {
+    if (f >= 1000) return (f % 1000 === 0 ? (f / 1000) : (f / 1000).toFixed(1)) + ' kHz';
+    return f + ' Hz';
+  }
+
+  function syncUIControls() {
+    if (selVbus <= 0.1) {
+      $('lblVpp').textContent = '11.5V 低压试桥 (~23 Vpp)';
+    } else {
+      $('lblVpp').textContent = `${(selVbus * 2).toFixed(1)} Vpp (${selVbus.toFixed(1)}V)`;
+      $('rngVpp').value = (selVbus * 2).toFixed(1);
+    }
+    document.querySelectorAll('#vppPresets .pill').forEach(p => {
+      const v = parseFloat(p.dataset.vbus);
+      p.classList.toggle('active', Math.abs(v - selVbus) < 0.25);
+    });
+
+    $('inpFreq').value = selFreq;
+    $('rngFreqLog').value = freqToSlider(selFreq);
+    document.querySelectorAll('#freqPresets .pill').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.f, 10) === selFreq);
+    });
+
+    $('rngRec').value = selRec;
+    $('lblRec').textContent = selRec === 0 ? '关闭 (0 ns)' : `${selRec} ns`;
+    document.querySelectorAll('#recPresets .pill').forEach(p => {
+      p.classList.toggle('active', parseInt(p.dataset.r, 10) === selRec);
+    });
+
+    $('btnCL').textContent = selCL ? '闭环精准锁压：开' : '闭环精准锁压：关';
+    $('btnCL').classList.toggle('on', selCL);
+    $('btnWake').textContent = wakeEnabled ? '运行防息屏：开' : '运行防息屏：关';
+    $('btnWake').classList.toggle('on', wakeEnabled);
+  }
+
+  function sendCtrl(cmd) {
+    if (!connected || !ctrlChar) return Promise.resolve();
+    log('>> ' + cmd);
+    return queueWrite(async () => {
+      if (!ctrlChar) return;
+      const bytes = enc.encode(cmd);
+      if (ctrlChar.writeValueWithResponse) {
+        await ctrlChar.writeValueWithResponse(bytes);
+      } else {
+        await ctrlChar.writeValue(bytes);
+      }
+    }).catch(err => log('!! 写入失败: ' + err.message));
+  }
+
+  function clearAutoOff() {
+    if (autoOffTimer) { clearInterval(autoOffTimer); autoOffTimer = null; }
+    autoOffEndAt = 0;
+    $('subTimer').textContent = selTimerSec > 0 ? `定时：启动后 ${selTimerSec} 秒关` : '定时：持续输出';
+  }
+
+  function startAutoOffIfNeeded() {
+    clearAutoOff();
+    if (selTimerSec <= 0) return;
+    autoOffEndAt = Date.now() + selTimerSec * 1000;
+    autoOffTimer = setInterval(() => {
+      const rem = (autoOffEndAt - Date.now()) / 1000;
+      if (rem <= 0) {
+        clearAutoOff();
+        sendCtrl('X');
+        log('⏱️ 定时到达，已自动安全关断');
+      } else {
+        $('subTimer').textContent = `倒计时：${rem.toFixed(1)} s 后自动关`;
+      }
+    }, 100);
+  }
+
+  function parseTelemetry(msg) {
+    const getNum = (re) => { const m = msg.match(re); return m ? parseFloat(m[1]) : null; };
+    const vbat = getNum(/VBAT=([\d.]+)V/);
+    const vbus = getNum(/VBUS=([\d.]+)V/);
+    const ocp  = getNum(/OCP=(\d+)/);
+    const hv   = getNum(/HV=(\d+)/);
+    const drv  = getNum(/DRV=(\d+)/);
+    const tgt  = getNum(/TGT=([\d.]+)V/);
+    const freq = getNum(/FREQ=(\d+)Hz/);
+    const rec  = getNum(/REC=(\d+)ns/);
+    const pwm  = getNum(/PWM=(\d+)/);
+    const cl   = getNum(/CL=(\d+)/);
+
+    if (vbus !== null) {
+      const activeOut = (hv === 1 || drv === 1);
+      isRunning = activeOut;
+      updateWakeLock(activeOut);
+
+      const vpp = drv === 1 ? (vbus * 2) : (hv === 1 ? (vbus * 2) : 0);
+      $('valVpp').innerHTML = activeOut
+        ? `${vpp.toFixed(1)}<small>Vpp</small>`
+        : `0.0<small>Vpp</small>`;
+      $('subVbus').textContent = `VBUS ${vbus.toFixed(1)}V · TGT ${(tgt ?? 0).toFixed(1)}V`;
+      $('hvBadge').textContent = hv === 1 ? (drv === 1 ? '高压方波中' : '纯升压中') : (drv === 1 ? '低压试桥' : '安全待机');
+      $('tileVpp').classList.toggle('hv-live', activeOut);
+
+      const dot = $('statusDot');
+      dot.className = 'dot ' + (ocp === 0 ? 'err' : (activeOut ? 'hv' : 'on'));
+    }
+    if (vbat !== null) {
+      $('valVbat').innerHTML = `${vbat.toFixed(2)}<small>V</small>`;
+      const pct = Math.max(0, Math.min(100, Math.round((vbat - 3.30) / (4.18 - 3.30) * 100)));
+      $('batPct').textContent = pct + '%';
+      const fill = $('batFill');
+      fill.style.width = pct + '%';
+      fill.style.background = vbat < 3.40 ? 'var(--red)' : (vbat < 3.55 ? 'var(--amber)' : 'var(--green)');
+    }
+    if (freq !== null) {
+      if (freq >= 1000) {
+        $('valFreq').innerHTML = `${(freq/1000).toFixed(freq % 1000 === 0 ? 0 : 1)}<small>kHz</small>`;
+      } else {
+        $('valFreq').innerHTML = `${freq}<small>Hz</small>`;
+      }
+      $('drvBadge').textContent = drv === 1 ? 'DRV ON' : 'DRV OFF';
+      $('subRec').textContent = `REC ${rec ?? selRec} ns · PWM ${pwm ?? '--'}`;
+    }
+    if (ocp !== null) {
+      $('valOcp').textContent = ocp === 1 ? '正常 SAFE' : '过流 TRIP!';
+      $('valOcp').style.color = ocp === 1 ? 'var(--green)' : 'var(--red)';
+      $('tileOcp').classList.toggle('trip', ocp === 0);
+    }
+    if (cl !== null) {
+      selCL = cl === 1;
+      $('clBadge').textContent = selCL ? 'CL ON' : 'CL OFF';
+      $('btnCL').textContent = selCL ? '闭环精准锁压：开' : '闭环精准锁压：关';
+      $('btnCL').classList.toggle('on', selCL);
+    }
+    if (hv === 0 && drv === 0) clearAutoOff();
+  }
+
+  function renderSweepChart() {
+    const svg = $('sweepSvg');
+    if (sweepPts.length === 0) return;
+    // Deduplicate by rec (prefer latest / fine)
+    const map = new Map();
+    for (const p of sweepPts) map.set(p.rec, p);
+    const pts = Array.from(map.values()).sort((a, b) => a.rec - b.rec);
+
+    const W = 460, H = 155, padL = 38, padR = 14, padT = 16, padB = 26;
+    const minX = 0, maxX = Math.max(4000, ...pts.map(p => p.rec));
+    const minY = 0, maxY = Math.max(55, Math.ceil((Math.max(...pts.map(p => p.save)) + 8) / 10) * 10);
+    const sx = x => padL + (x - minX) / (maxX - minX) * (W - padL - padR);
+    const sy = y => H - padB - (Math.max(0, y) - minY) / (maxY - minY) * (H - padT - padB);
+
+    let best = pts[0];
+    for (const p of pts) if (p.save > best.save) best = p;
+
+    const poly = pts.map(p => `${sx(p.rec).toFixed(1)},${sy(p.save).toFixed(1)}`).join(' ');
+    const area = `${sx(pts[0].rec).toFixed(1)},${sy(0).toFixed(1)} ${poly} ${sx(pts[pts.length-1].rec).toFixed(1)},${sy(0).toFixed(1)}`;
+
+    let grid = '';
+    for (let y = 0; y <= maxY; y += 20) {
+      const yy = sy(y).toFixed(1);
+      grid += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3"/>`;
+      grid += `<text x="${padL-6}" y="${+yy+4}" fill="#8ea1b8" font-size="10" text-anchor="end" font-family="monospace">${y}%</text>`;
+    }
+    for (let x = 0; x <= maxX; x += 1000) {
+      const xx = sx(x).toFixed(1);
+      grid += `<text x="${xx}" y="${H-8}" fill="#8ea1b8" font-size="10" text-anchor="middle" font-family="monospace">${x}ns</text>`;
+    }
+    const dots = pts.map(p =>
+      `<circle cx="${sx(p.rec).toFixed(1)}" cy="${sy(p.save).toFixed(1)}" r="${p === best ? 4.5 : 2.6}" fill="${p === best ? '#10b981' : '#38bdf8'}"/>`
+    ).join('');
+    const bx = sx(best.rec).toFixed(1), by = sy(best.save).toFixed(1);
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      <polygon points="${area}" fill="url(#sg)"/>
+      <polyline points="${poly}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+      ${dots}
+      <text x="${Math.min(W-85, Math.max(padL+5, +bx+8))}" y="${Math.max(14, +by-6)}" fill="#10b981" font-size="11" font-weight="bold" font-family="monospace">★ ${best.rec}ns (${best.save.toFixed(1)}%)</text>
+    `;
+  }
+
+  // OTA notification resolver
+  let otaWaitResolve = null;
+
+  function onNotify(ev) {
+    const msg = dec.decode(ev.target.value);
+    log('<< ' + msg);
+
+    if (otaWaitResolve && (msg === 'OK' || msg === 'DONE' || msg.startsWith('ERR:'))) {
+      const r = otaWaitResolve; otaWaitResolve = null; r(msg);
+      return;
+    }
+    if (msg.startsWith('VER:')) {
+      $('verText').textContent = `已连接 · ${msg.slice(4)}`;
+      return;
+    }
+    if (msg.startsWith('TRIP:') || msg.startsWith('ERR:')) {
+      showFault('⚠️ 硬件保护触发：' + msg + '（已自动安全关断）');
+      isSweeping = false;
+      $('btnSweep').disabled = !connected;
+      $('btnSweep').textContent = '🔍 一键自动扫频寻优 & 测负载容值（~6秒）';
+      clearAutoOff();
+      sendCtrl('S');
+      return;
+    }
+    if (msg === 'SWEEP_START') {
+      isSweeping = true;
+      sweepPts = [{ rec: 0, save: 0 }];
+      sweepBase = null;
+      $('chartWrap').classList.add('show');
+      $('btnSweep').disabled = true;
+      $('btnSweep').textContent = '⏳ 正在全自动母线衰减扫频...';
+      return;
+    }
+    if (msg.startsWith('SWEEP_BASE')) {
+      const m = msg.match(/Ctot=([\d.]+)nF/);
+      if (m) {
+        sweepBase = parseFloat(m[1]);
+        $('ssCap').textContent = `${sweepBase.toFixed(2)} nF`;
+      }
+      return;
+    }
+    if (msg.startsWith('PT ') || msg.startsWith('FINE ')) {
+      const mr = msg.match(/REC=(\d+)ns/);
+      const ms = msg.match(/HV_SAVE=([-\d.]+)%/);
+      if (mr && ms) {
+        sweepPts.push({ rec: parseInt(mr[1], 10), save: parseFloat(ms[1]) });
+        renderSweepChart();
+      }
+      return;
+    }
+    if (msg.startsWith('SWEEP_DONE')) {
+      isSweeping = false;
+      $('btnSweep').disabled = !connected;
+      $('btnSweep').textContent = '🔍 一键自动扫频寻优 & 测负载容值（~6秒）';
+      const mb = msg.match(/BEST_REC=(\d+)ns/);
+      const ms = msg.match(/HV_SAVE=([-\d.]+)%/);
+      const mc = msg.match(/C_Q=([\d.]+)nF/);
+      if (mb) {
+        selRec = parseInt(mb[1], 10);
+        $('ssBest').textContent = selRec + ' ns';
+        syncUIControls();
+      }
+      if (ms) $('ssSave').textContent = parseFloat(ms[1]).toFixed(1) + '%';
+      if (mc) $('ssCap').textContent = parseFloat(mc[1]).toFixed(2) + ' nF';
+      renderSweepChart();
+      sendCtrl('S');
+      return;
+    }
+    if (msg.startsWith('SWEEP_ERR')) {
+      isSweeping = false;
+      $('btnSweep').disabled = !connected;
+      $('btnSweep').textContent = '🔍 一键自动扫频寻优 & 测负载容值（~6秒）';
+      showFault('自动扫频异常：' + msg);
+      return;
+    }
+    if (msg.includes('VBAT=') && msg.includes('VBUS=')) {
+      parseTelemetry(msg);
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(() => {
+      if (connected && !isSweeping && !isOta) {
+        sendCtrl('S');
+      }
+    }, 1000);
+  }
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function setConnState(on) {
+    connected = on;
+    $('btnConn').textContent = on ? '断开' : '连接蓝牙';
+    $('btnConn').classList.toggle('connected', on);
+    $('btnApply').disabled = !on;
+    $('btnSweep').disabled = !on;
+    $('btnOta').disabled = !on || !$('otaFile').files.length;
+    if (!on) {
+      isRunning = false; isSweeping = false; isOta = false;
+      stopPolling(); clearAutoOff(); updateWakeLock(false);
+      $('statusDot').className = 'dot';
+      $('verText').textContent = '未连接 · 目标设备 C6-BLE-OTA';
+      $('valOcp').textContent = '未连接';
+      $('valOcp').style.color = 'var(--muted)';
+      $('tileVpp').classList.remove('hv-live');
+    }
+  }
+
+  async function toggleConnect() {
+    if (connected) {
+      try { await sendCtrl('X'); } catch (_) {}
+      if (device && device.gatt.connected) device.gatt.disconnect();
+      setConnState(false);
+      return;
+    }
+    showFault('');
+    try {
+      log('扫描 C6-BLE-OTA ...');
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: 'C6' }, { services: [SVC_UUID] }],
+        optionalServices: [SVC_UUID]
+      });
+      device.addEventListener('gattserverdisconnected', () => {
+        log('⚠️ 蓝牙已断开（板子已自动安全关断）');
+        setConnState(false);
+      });
+      server = await device.gatt.connect();
+      const svc = await server.getPrimaryService(SVC_UUID);
+      ctrlChar = await svc.getCharacteristic(CTRL_UUID);
+      dataChar = await svc.getCharacteristic(DATA_UUID);
+      await ctrlChar.startNotifications();
+      ctrlChar.addEventListener('characteristicvaluechanged', onNotify);
+
+      setConnState(true);
+      log('✅ 已连接 ' + (device.name || device.id));
+      await sendCtrl('V');
+      await sendCtrl('S');
+      startPolling();
+    } catch (err) {
+      if (err.name !== 'NotFoundError') {
+        showFault('连接失败：' + err.message);
+        log('!! ' + err.message);
+      }
+    }
+  }
+
+  // Controls binding
+  $('btnConn').addEventListener('click', toggleConnect);
+
+  $('rngVpp').addEventListener('input', e => {
+    selVbus = Math.round((parseFloat(e.target.value) / 2) * 10) / 10;
+    syncUIControls();
+  });
+  $('vppPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    selVbus = parseFloat(btn.dataset.vbus);
+    syncUIControls();
+  });
+
+  $('rngFreqLog').addEventListener('input', e => {
+    selFreq = sliderToFreq(parseInt(e.target.value, 10));
+    syncUIControls();
+  });
+  $('inpFreq').addEventListener('change', e => {
+    let v = parseInt(e.target.value, 10);
+    if (isNaN(v) || v < 0) v = 0;
+    if (v > 100000) v = 100000;
+    selFreq = v;
+    syncUIControls();
+  });
+  $('freqPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    selFreq = parseInt(btn.dataset.f, 10);
+    syncUIControls();
+  });
+
+  $('rngRec').addEventListener('input', e => {
+    selRec = parseInt(e.target.value, 10);
+    syncUIControls();
+  });
+  $('rngRec').addEventListener('change', () => {
+    if (connected && isRunning && !isSweeping) sendCtrl('R' + selRec);
+  });
+  $('recPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    selRec = parseInt(btn.dataset.r, 10);
+    syncUIControls();
+    if (connected && isRunning && !isSweeping) sendCtrl('R' + selRec);
+  });
+
+  $('timerPresets').addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    selTimerSec = parseInt(btn.dataset.sec, 10);
+    document.querySelectorAll('#timerPresets .pill').forEach(p => p.classList.toggle('active', p === btn));
+    if (!isRunning) clearAutoOff();
+  });
+
+  $('btnCL').addEventListener('click', () => {
+    selCL = !selCL;
+    syncUIControls();
+    if (connected) sendCtrl(selCL ? 'C1' : 'C0');
+  });
+
+  $('btnWake').addEventListener('click', () => {
+    wakeEnabled = !wakeEnabled;
+    syncUIControls();
+    updateWakeLock(isRunning);
+  });
+
+  $('btnApply').addEventListener('click', async () => {
+    if (!connected || isSweeping || isOta) return;
+    showFault('');
+    const vStr = selVbus <= 0.1 ? '0' : selVbus.toFixed(1);
+    await sendCtrl(`M${vStr},${selFreq},${selRec}`);
+    startAutoOffIfNeeded();
+  });
+
+  $('btnStop').addEventListener('click', async () => {
+    clearAutoOff();
+    showFault('');
+    if (connected) await sendCtrl('X');
+    if (navigator.vibrate) navigator.vibrate(50);
+  });
+
+  $('btnSweep').addEventListener('click', () => {
+    if (!connected || isSweeping || isOta) return;
+    showFault('');
+    clearAutoOff();
+    sendCtrl('A5000');
+  });
+
+  $('btnRaw').addEventListener('click', () => {
+    const cmd = $('inpRaw').value.trim();
+    if (!cmd || !connected) return;
+    sendCtrl(cmd);
+    $('inpRaw').value = '';
+  });
+  $('inpRaw').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnRaw').click(); });
+
+  // Web BLE OTA
+  $('otaFile').addEventListener('change', () => {
+    const f = $('otaFile').files[0];
+    $('otaInfo').textContent = f ? `${f.name} (${(f.size/1024).toFixed(1)} KB)` : '未选择文件';
+    $('btnOta').disabled = !connected || !f;
+  });
+
+  function waitOtaReply(timeoutMs = 15000) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { otaWaitResolve = null; reject(new Error('OTA 响应超时')); }, timeoutMs);
+      otaWaitResolve = msg => { clearTimeout(t); resolve(msg); };
+    });
+  }
+
+  $('btnOta').addEventListener('click', async () => {
+    const file = $('otaFile').files[0];
+    if (!file || !connected || !dataChar || isOta) return;
+    isOta = true;
+    clearAutoOff();
+    $('btnOta').disabled = true;
+    $('btnApply').disabled = true;
+    $('btnSweep').disabled = true;
+    $('otaBar').style.width = '0%';
+
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const hdr = new Uint8Array(5);
+      hdr[0] = 0x42; // 'B'
+      new DataView(hdr.buffer).setUint32(1, buf.length, true);
+      log(`📦 开始无线 OTA：${buf.length} 字节`);
+
+      const pOk = waitOtaReply(10000);
+      await queueWrite(() => ctrlChar.writeValueWithResponse(hdr));
+      const rOk = await pOk;
+      if (rOk !== 'OK') throw new Error('板子拒绝 OTA: ' + rOk);
+
+      const CHUNK = 240;
+      const t0 = performance.now();
+      let idx = 0;
+      for (let off = 0; off < buf.length; off += CHUNK) {
+        const slice = buf.subarray(off, Math.min(buf.length, off + CHUNK));
+        if (dataChar.writeValueWithoutResponse && (idx % 32 !== 31)) {
+          await dataChar.writeValueWithoutResponse(slice);
+        } else {
+          await dataChar.writeValueWithResponse(slice);
+        }
+        idx++;
+        if (idx % 16 === 0 || off + CHUNK >= buf.length) {
+          const pct = Math.min(100, Math.round((off + slice.length) * 100 / buf.length));
+          const kb = ((off + slice.length) / 1024 / Math.max(0.1, (performance.now() - t0) / 1000)).toFixed(1);
+          $('otaBar').style.width = pct + '%';
+          $('otaInfo').textContent = `上传中 ${pct}% (${kb} KB/s)`;
+        }
+      }
+      $('otaInfo').textContent = '100% 校验中...';
+      const pDone = waitOtaReply(20000);
+      await queueWrite(() => ctrlChar.writeValueWithResponse(enc.encode('E')));
+      const rDone = await pDone;
+      if (rDone !== 'DONE') throw new Error('校验失败: ' + rDone);
+      $('otaInfo').textContent = '✅ 刷机成功！板子正在重启，稍后重连即可';
+      log('✅ OTA 完成，等待重启');
+    } catch (err) {
+      $('otaInfo').textContent = '❌ 失败: ' + err.message;
+      log('!! OTA 错误: ' + err.message);
+    } finally {
+      isOta = false;
+      $('btnOta').disabled = !connected || !$('otaFile').files.length;
+      $('btnApply').disabled = !connected;
+      $('btnSweep').disabled = !connected;
+    }
+  });
+
+  showCompatCheck();
+  syncUIControls();
+})();
+</script>
+</body>
+</html>
