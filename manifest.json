@@ -1,9 +1,9 @@
 {
-  "name": "HV-Square V4.7 蓝牙控制台",
+  "name": "HV-Square V4.7 控制台",
   "short_name": "HV V4.7",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1016",
-  "theme_color": "#0b1016",
+  "background_color": "#f8f9fa",
+  "theme_color": "#ffffff",
   "orientation": "portrait"
 }
